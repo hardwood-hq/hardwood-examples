@@ -61,6 +61,7 @@ fully offline.
 | [Byte Buffer Source](./byte-buffer-source) | In-memory reads — read Parquet straight from a `ByteBuffer` (an HTTP body, a blob, a `byte[]`), one buffer or many as a single dataset. |
 | [Typed Accessors](./typed-accessors) | Logical types — map dates, timestamps, decimals, UUIDs, and intervals onto natural Java types, recognized from the schema. |
 | [Nested Data](./nested-data) | Nested columns — read structs, lists, and maps with the row API, including unboxed primitive lists and typed map keys. |
+| [Record Mapping](./record-mapping) | Map rows onto Java records three ways — typed accessors for a schema known at compile time, typed accessors chosen once from the schema at runtime, and the generic `getValue` — and compare them on the same files. |
 | [Layer Model](./layer-model) | The repeated/struct layer model — aggregate nested data from its offsets and validity, without materializing row objects. |
 | [Variant Columns](./variant-columns) | Semi-structured data — decode flexible, JSON-like VARIANT values, whatever shape they take. |
 | [Geospatial](./geospatial) | Reading geospatial columns — recognize a GEOMETRY column, read its points, and push a bounding-box filter down to skip row groups that can't intersect the query. |
