@@ -7,6 +7,7 @@
  */
 package dev.hardwood.examples.avro;
 
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -27,7 +28,7 @@ import dev.hardwood.schema.ColumnProjection;
 /// `GenericRecord`, so code already written against Avro can read Parquet unchanged. The same
 /// projection, filter, and head/tail controls as the native reader are available on the Avro reader.
 ///
-/// `AvroReaders`: https://hardwood.dev/api/1.0.0.Final/dev/hardwood/avro/AvroReaders.html
+/// `AvroReaders`: https://hardwood.dev/api/1.1.0.Final/dev/hardwood/avro/AvroReaders.html
 /// How-to: https://hardwood.dev/latest/how-to/avro/
 public final class Main {
 
@@ -53,7 +54,7 @@ public final class Main {
     /// This is the contract a downstream Avro consumer codes against — built from the footer, no
     /// rows decoded. Each column is nullable in this file, so every field is an Avro union
     /// `["null", T]`; a required column would be a bare `T`.
-    private static void printDerivedSchema(ParquetFileReader fileReader) {
+    private static void printDerivedSchema(ParquetFileReader fileReader) throws IOException {
         try (AvroRowReader reader = AvroReaders.buildRowReader(fileReader)
                 .projection(ColumnProjection.columns(PROJECTION))
                 .head(1)
@@ -69,7 +70,7 @@ public final class Main {
 
     /// Stream the first few rows as `GenericRecord` and read fields through the Avro API. Note the
     /// Java types Avro hands back — printed once by [#describeValueTypes].
-    private static void consumeFirstTrips(ParquetFileReader fileReader) {
+    private static void consumeFirstTrips(ParquetFileReader fileReader) throws IOException {
         System.out.println("== First 5 trips (as Avro GenericRecord) ==");
         try (AvroRowReader reader = AvroReaders.buildRowReader(fileReader)
                 .projection(ColumnProjection.columns(PROJECTION))
@@ -103,7 +104,7 @@ public final class Main {
     /// Apply a projection, a filter, and a row limit together on the Avro reader — the same query
     /// controls as the native row reader, just materializing `GenericRecord`. Here: the first 5
     /// long, pricey trips.
-    private static void consumeLongTrips(ParquetFileReader fileReader) {
+    private static void consumeLongTrips(ParquetFileReader fileReader) throws IOException {
         FilterPredicate longTrip = FilterPredicate.and(
                 FilterPredicate.gt("trip_distance", 20.0),
                 FilterPredicate.gt("total_amount", 100.0));
@@ -126,7 +127,7 @@ public final class Main {
 
     /// Read the last few rows with `tail` — handy for "most recent records" consumers. `tail` is
     /// single-file only and cannot combine with `head` or `filter`.
-    private static void consumeLastTrips(ParquetFileReader fileReader) {
+    private static void consumeLastTrips(ParquetFileReader fileReader) throws IOException {
         System.out.println("\n== Last 3 trips in the file (projection + tail) ==");
         try (AvroRowReader reader = AvroReaders.buildRowReader(fileReader)
                 .projection(ColumnProjection.columns(PROJECTION))

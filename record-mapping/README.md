@@ -124,4 +124,4 @@ in its table of typed accessors (`LEAVES`, or `KEYS` and `VALUES` for maps) and 
 - Reference: [Typed Accessors](https://hardwood.dev/latest/reference/accessors/), including the
   [generic accessors](https://hardwood.dev/latest/reference/accessors/#generic-accessors) and
   [value lifetime](https://hardwood.dev/latest/reference/accessors/#value-lifetime)
-- API reference (Javadoc): <https://hardwood.dev/api/1.0.0.Final/>
+- API reference (Javadoc): <https://hardwood.dev/api/1.1.0.Final/>
