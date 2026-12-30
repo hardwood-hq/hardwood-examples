@@ -10,7 +10,7 @@ package dev.hardwood.examples.querycontrols;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import java.util.List;
 
 import dev.hardwood.InputFile;
@@ -34,7 +34,7 @@ import dev.hardwood.schema.ColumnProjection;
 ///
 /// Follows the "Filter, Project, Limit, and Split" guide:
 ///   https://hardwood.dev/latest/how-to/query-controls/
-/// API reference: https://hardwood.dev/api/1.0.0.Final/
+/// API reference: https://hardwood.dev/api/1.1.0.Final/
 public final class Main {
 
     /// The columns the first query reads back. Everything else in the file is never decoded.
@@ -73,7 +73,7 @@ public final class Main {
     /// `and(...)` joins three leaf predicates that exercise the numeric overloads (`gt` on a
     /// `double`, `ltEq` on a `double`, `eq` on an `int`) and `not(...)`. Only the four projected
     /// columns are decoded, and `head(5)` ends the scan as soon as five rows match.
-    private static void filterProjectLimit(ParquetFileReader reader) {
+    private static void filterProjectLimit(ParquetFileReader reader) throws IOException {
         FilterPredicate longTrips = FilterPredicate.and(
                 FilterPredicate.gt("trip_distance", 10.0),
                 FilterPredicate.ltEq("fare_amount", 100.0),
@@ -96,16 +96,16 @@ public final class Main {
         }
     }
 
-    /// A logical-type overload: filter a `TIMESTAMP` column with `Instant` bounds.
+    /// A logical-type overload: filter a `TIMESTAMP` column with `LocalDateTime` bounds.
     ///
     /// `tpep_pickup_datetime` is a local-wall-clock timestamp (no zone), so its values are read
-    /// back with `getLocalTimestamp`. The predicate still takes an `Instant` — Hardwood matches
-    /// that instant's value against the stored timestamp — which is how you express a half-open
-    /// time window `[Jan 15 00:00, Jan 16 00:00)` with `gtEq` and `lt`.
-    private static void timestampWindow(ParquetFileReader reader) {
+    /// back with `getLocalTimestamp`, and the predicate takes the same type, a `LocalDateTime`; a
+    /// UTC-adjusted column takes an `Instant`. Together, `gtEq` and `lt` express the half-open time
+    /// window `[Jan 15 00:00, Jan 16 00:00)`.
+    private static void timestampWindow(ParquetFileReader reader) throws IOException {
         FilterPredicate jan15 = FilterPredicate.and(
-                FilterPredicate.gtEq("tpep_pickup_datetime", Instant.parse("2026-01-15T00:00:00Z")),
-                FilterPredicate.lt("tpep_pickup_datetime", Instant.parse("2026-01-16T00:00:00Z")));
+                FilterPredicate.gtEq("tpep_pickup_datetime", LocalDateTime.parse("2026-01-15T00:00:00")),
+                FilterPredicate.lt("tpep_pickup_datetime", LocalDateTime.parse("2026-01-16T00:00:00")));
 
         System.out.println("\n== Pickups on Jan 15 — first 5 matches ==");
         try (RowReader rows = reader.buildRowReader()
@@ -122,13 +122,13 @@ public final class Main {
         }
     }
 
-    /// Set membership: `in(...)` over the integer `VendorID` and `inStrings(...)` over the
-    /// `store_and_fwd_flag` string column, joined with `and`. Counts the store-and-forwarded
+    /// Set membership: `in(...)` over the integer `VendorID` and over the `store_and_fwd_flag`
+    /// string column, joined with `and`. Counts the store-and-forwarded
     /// trips (those a vendor buffered offline before sending) for vendors 1 and 6.
-    private static void inLists(ParquetFileReader reader) {
+    private static void inLists(ParquetFileReader reader) throws IOException {
         FilterPredicate forwardedByVendor = FilterPredicate.and(
                 FilterPredicate.in("VendorID", 1, 6),
-                FilterPredicate.inStrings("store_and_fwd_flag", "Y"));
+                FilterPredicate.in("store_and_fwd_flag", "Y"));
 
         long matches = count(reader, forwardedByVendor, "VendorID", "store_and_fwd_flag");
         System.out.printf("%n== Store-and-forwarded trips by vendor 1 or 6 ==%n  %,d trips%n", matches);
@@ -138,7 +138,7 @@ public final class Main {
     /// match neither `> 6` nor `<= 6` — only `isNull(...)` selects them. `passenger_count` is
     /// nullable here, so the three counts below make that concrete: the known rows plus the null
     /// rows account for every row in the file.
-    private static void threeValuedNullLogic(ParquetFileReader reader, long totalRows) {
+    private static void threeValuedNullLogic(ParquetFileReader reader, long totalRows) throws IOException {
         long nulls = count(reader, FilterPredicate.isNull("passenger_count"), "passenger_count");
         long known = count(reader, FilterPredicate.isNotNull("passenger_count"), "passenger_count");
         long manyPassengers = count(reader, FilterPredicate.gt("passenger_count", 6L), "passenger_count");
@@ -158,7 +158,7 @@ public final class Main {
     /// order, walking `offset = 0, pageSize, 2*pageSize, ...` yields successive, non-overlapping
     /// pages — page 2 picks up exactly where page 1 left off. The running `#` index is the row's
     /// position in the whole result set (`offset + slot`), so the pages' alignment is visible.
-    private static void paginate(ParquetFileReader reader) {
+    private static void paginate(ParquetFileReader reader) throws IOException {
         FilterPredicate longTrips = FilterPredicate.gt("trip_distance", 20.0);
 
         System.out.printf("%n== Paginating trips > 20 mi, %d per page ==%n", PAGE_SIZE);
@@ -213,7 +213,7 @@ public final class Main {
 
     /// Counts the rows matching a record predicate, decoding only the named columns. The loop
     /// just advances the reader; we never read a value, so the count is the scan's only output.
-    private static long count(ParquetFileReader reader, FilterPredicate predicate, String... projected) {
+    private static long count(ParquetFileReader reader, FilterPredicate predicate, String... projected) throws IOException {
         long matches = 0;
         try (RowReader rows = reader.buildRowReader()
                 .projection(ColumnProjection.columns(projected))
@@ -228,7 +228,7 @@ public final class Main {
     }
 
     /// Counts the rows a byte range selects, decoding only the named column.
-    private static long count(ParquetFileReader reader, RowGroupPredicate range, String projected) {
+    private static long count(ParquetFileReader reader, RowGroupPredicate range, String projected) throws IOException {
         long matches = 0;
         try (RowReader rows = reader.buildRowReader()
                 .projection(ColumnProjection.columns(projected))

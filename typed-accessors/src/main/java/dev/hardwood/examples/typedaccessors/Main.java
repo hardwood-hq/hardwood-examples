@@ -96,7 +96,7 @@ public final class Main {
             // Strict typing in action: the wrong accessor fails fast instead of guessing a zone.
             try {
                 row.getLocalTimestamp("utc_micros");
-            } catch (IllegalStateException e) {
+            } catch (IllegalArgumentException e) {
                 System.out.println("getLocalTimestamp(\"utc_micros\") rejected: " + e.getMessage());
             }
         }

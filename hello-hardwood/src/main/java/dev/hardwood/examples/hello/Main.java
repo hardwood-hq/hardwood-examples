@@ -10,10 +10,10 @@ package dev.hardwood.examples.hello;
 import java.nio.file.Path;
 
 import dev.hardwood.InputFile;
+import dev.hardwood.Validity;
 import dev.hardwood.reader.ColumnReader;
 import dev.hardwood.reader.ParquetFileReader;
 import dev.hardwood.reader.RowReader;
-import dev.hardwood.reader.Validity;
 import dev.hardwood.schema.ColumnSchema;
 import dev.hardwood.schema.FileSchema;
 
@@ -21,7 +21,7 @@ import dev.hardwood.schema.FileSchema;
 ///
 /// Follows the "See what's inside" and "Read rows" steps of the tutorial:
 ///   https://hardwood.dev/latest/tutorial/first-read/
-/// API reference: https://hardwood.dev/api/1.0.0.Final/
+/// API reference: https://hardwood.dev/api/1.1.0.Final/
 public final class Main {
 
     public static void main(String[] args) throws Exception {

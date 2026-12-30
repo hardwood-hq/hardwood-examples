@@ -32,7 +32,7 @@ import dev.hardwood.schema.ColumnProjection;
 /// count, and a wide all-column scan repeated across thread-pool sizes to show how [HardwoodContext]
 /// concurrency translates into read throughput.
 ///
-/// API reference: https://hardwood.dev/api/1.0.0.Final/
+/// API reference: https://hardwood.dev/api/1.1.0.Final/
 public final class Main {
 
     /// Counting rows needs to touch only one column; everything else stays off disk.
@@ -104,7 +104,7 @@ public final class Main {
     /// Reads every column of every file in batches — the columnar fast path. The heavy lifting is
     /// the per-chunk decode and decompression, which the reader runs on its thread pool; touching
     /// each column per batch forces that work so the timing reflects a real decode, not a no-op.
-    private static long wideScan(ParquetFileReader reader) {
+    private static long wideScan(ParquetFileReader reader) throws IOException {
         long touched = 0;
         try (ColumnReaders columns = reader.columnReaders(ALL_COLUMNS)) {
             int columnCount = columns.getColumnCount();
@@ -119,7 +119,7 @@ public final class Main {
 
     /// Counts every row the reader exposes, decoding only the projected column. The loop just
     /// advances the reader — we never read a value — so the count is the scan's only output.
-    private static long countRows(ParquetFileReader reader) {
+    private static long countRows(ParquetFileReader reader) throws IOException {
         long count = 0;
         try (RowReader scan = reader.buildRowReader().projection(ONE_COLUMN).build()) {
             while (scan.hasNext()) {

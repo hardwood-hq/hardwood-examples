@@ -7,11 +7,13 @@
  */
 package dev.hardwood.examples.layermodel;
 
+import java.io.IOException;
+
 import dev.hardwood.InputFile;
+import dev.hardwood.Validity;
 import dev.hardwood.reader.ColumnReader;
 import dev.hardwood.reader.LayerKind;
 import dev.hardwood.reader.ParquetFileReader;
-import dev.hardwood.reader.Validity;
 
 /// Reading nested data column-by-column through the **layer model**.
 ///
@@ -53,7 +55,7 @@ public final class Main {
     /// Summarizes a repeated (list- or map-) leaf straight from its single REPEATED layer:
     /// how many items in total, and how each parent fared — non-empty, present-but-empty, or null.
     /// The offsets slice the flat value array per parent; the layer validity flags null parents.
-    private static void summarizeRepeated(ParquetFileReader reader, String leafPath, String item, String parent) {
+    private static void summarizeRepeated(ParquetFileReader reader, String leafPath, String item, String parent) throws IOException {
         int parents = 0;
         int totalItems = 0;
         int empties = 0;
@@ -86,7 +88,7 @@ public final class Main {
     /// Counts null leaf values under a list-of-structs leaf. Its layer stack is REPEATED (the
     /// list) then STRUCT (the optional struct) — the struct does NOT fold away — and the leaf's
     /// own validity marks which values are null. Here: contacts that have no phone number.
-    private static void countMissingLeaves(ParquetFileReader reader, String leafPath) {
+    private static void countMissingLeaves(ParquetFileReader reader, String leafPath) throws IOException {
         int total = 0;
         int missing = 0;
 

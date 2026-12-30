@@ -14,9 +14,9 @@ matches with an OFFSET. Uses one month of the public NYC Yellow Taxi trip-record
   .projection(...).head(n).build()` — one `RowReader` that applies all three controls together.
 - Compose a `FilterPredicate` from leaf comparisons and logical operators: the numeric overloads
   (`gt`/`ltEq`/`eq` on `int`, `long`, `double`), `and(...)`, and `not(...)`.
-- Filter a logical-type column: bound a wall-clock `TIMESTAMP` with `Instant` values
+- Filter a logical-type column: bound a wall-clock `TIMESTAMP` with `LocalDateTime` values
   (`gtEq` … `lt`) to express a half-open time window.
-- Test set membership with `in(...)` over integers and `inStrings(...)` over strings.
+- Test set membership with `in(...)` over integers and strings.
 - Page through a filtered result set with `skip(offset).head(limit)` — OFFSET/LIMIT over the
   matching stream — producing successive, non-overlapping pages.
 - See **three-valued null logic** in action — a comparison against `NULL` is `UNKNOWN`, so null
@@ -111,11 +111,11 @@ downloads the sample file.
   overload is chosen by the value you pass — `gt("trip_distance", 10.0)` is the `double` form,
   `eq("VendorID", 2)` the `int` form.
 - **Logical types filter by their natural Java type.** `tpep_pickup_datetime` is a local-wall-clock
-  `TIMESTAMP`, so its values read back with `getLocalTimestamp`. The predicate takes an `Instant`,
-  whose value Hardwood matches against the stored timestamp; `gtEq(start)` with `lt(end)` gives a
-  half-open `[start, end)` window. There are matching overloads for `LocalDate`, `LocalTime`,
+  `TIMESTAMP`, so its values read back with `getLocalTimestamp`, and the predicate takes the same
+  type, a `LocalDateTime` (a UTC-adjusted column takes an `Instant`); `gtEq(start)` with `lt(end)`
+  gives a half-open `[start, end)` window. There are matching overloads for `LocalDate`, `LocalTime`,
   `BigDecimal`, and `UUID` columns.
-- **Set membership.** `in("VendorID", 1, 6)` matches any of the listed integers; `inStrings(
+- **Set membership.** `in("VendorID", 1, 6)` matches any of the listed integers; `in(
   "store_and_fwd_flag", "Y")` does the same for strings — both shorthand for an `or` of equalities.
 - **Pagination is OFFSET + LIMIT.** `head(limit)` is the page size and `skip(offset)` drops the
   first `offset` *matching* rows — an OFFSET over the filtered stream, not over the file. Paging
@@ -137,4 +137,4 @@ downloads the sample file.
 - [Filter, Project, Limit, and Split](https://hardwood.dev/latest/how-to/query-controls/) ·
   [Row Selection](https://hardwood.dev/latest/concepts/row-selection/)
 - Tutorial: [Your first read](https://hardwood.dev/latest/tutorial/first-read/)
-- API reference (Javadoc): <https://hardwood.dev/api/1.0.0.Final/>
+- API reference (Javadoc): <https://hardwood.dev/api/1.1.0.Final/>

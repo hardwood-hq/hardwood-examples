@@ -10,10 +10,10 @@ package dev.hardwood.examples.columnanalytics;
 import java.nio.file.Path;
 
 import dev.hardwood.InputFile;
+import dev.hardwood.Validity;
 import dev.hardwood.reader.ColumnReader;
 import dev.hardwood.reader.ColumnReaders;
 import dev.hardwood.reader.ParquetFileReader;
-import dev.hardwood.reader.Validity;
 import dev.hardwood.schema.ColumnProjection;
 
 /// Column-oriented analytics — aggregate a whole month of taxi trips the fast way.
@@ -25,7 +25,7 @@ import dev.hardwood.schema.ColumnProjection;
 ///
 /// Follows the "Column-Oriented Reading" guide:
 ///   https://hardwood.dev/latest/how-to/column-reader/
-/// API reference: https://hardwood.dev/api/1.0.0.Final/
+/// API reference: https://hardwood.dev/api/1.1.0.Final/
 ///
 /// Contrast with the row API: the equivalent `RowReader` loop would call `getLong`/`getDouble`
 /// once per column per row (~3.7M rows x 5 columns ≈ 18M virtual calls). Here each `nextBatch()`
