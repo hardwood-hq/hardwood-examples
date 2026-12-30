@@ -45,10 +45,12 @@
         <!-- The drop-in parquet-java compatibility layer: org.apache.parquet.* shims backed by
              Hardwood. This is the ONLY Hardwood dependency this example declares — it pulls in
              hardwood-core transitively. It must NOT be on a classpath that also has the real
-             parquet-java, which owns the same org.apache.parquet.* package names. -->
+             parquet-java, which owns the same org.apache.parquet.* package names.
+             The version is given here since the BOM only manages modules on Maven Central. -->
         <dependency>
             <groupId>dev.hardwood</groupId>
             <artifactId>hardwood-parquet-java-compat</artifactId>
+            <version>${version.hardwood}</version>
         </dependency>
 
         <!-- The taxi files are ZSTD-compressed; this codec is an optional runtime dep. -->
